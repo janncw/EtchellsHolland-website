@@ -25,6 +25,10 @@ The site uses the **Regatta** design (light top menu, orange Contact button, pho
 
 The Regatta content is the frozen master (snapshot 2026-12-12). Two other designs show the same content as previews for comparison: **Origineel** (the look of the old WordPress site) and **Horizon** (split screen: fixed photo left, content right). With `npm run dev` open http://localhost:4321/ontwerp/ (or `/ontwerp/<origineel|horizon>/<path>/`). They exist only in the dev server or with `VARIANTS=1 npm run build`, never in the normal build. Origineel uses Titillium Web from `public/fonts/`. Specs: `openspec/changes/launch-regatta-design/` and `openspec/changes/refresh-design-variants/`.
 
+## Preview on GitHub Pages
+
+Every push to `main` builds the site with the design previews (`VARIANTS=1`) and publishes it at https://janncw.github.io/EtchellsHolland-website/ (`.github/workflows/pages.yml`). Because that site lives under a sub-path, `scripts/pages-base.mjs` rewrites the root-relative links in the build and adds `noindex`. The real site is built with plain `npm run build`.
+
 ## Where things are
 
 - `src/content/pages/` and `src/content/posts/`: all pages and posts. The body is HTML taken from the old site; set `format: markdown` in the front matter to write new content in Markdown.

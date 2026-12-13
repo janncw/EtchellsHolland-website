@@ -9,7 +9,7 @@ import './styles/origineel.css';
 import './styles/horizon.css';
 import type { CollectionEntry } from 'astro:content';
 import { getMenu } from '../lib/site';
-import { VARIANTS, LIVE, vUrl, prefixFor, getSlides, getHeader, slideInterval, firstImage, longDate, type VariantId } from './lib';
+import { VARIANTS, LIVE, variantsEnabled, vUrl, prefixFor, getSlides, getHeader, slideInterval, firstImage, longDate, type VariantId } from './lib';
 import Switcher from './Switcher.astro';
 
 interface Props {
@@ -19,8 +19,9 @@ interface Props {
   current?: string;
   home?: boolean;
   post?: CollectionEntry<'posts'>;
+  switcher?: boolean; // false on pages that exist in one design only (404)
 }
-const { variant: v, title, docTitle, current, home = false, post } = Astro.props;
+const { variant: v, title, docTitle, current, home = false, post, switcher = true } = Astro.props;
 const meta = VARIANTS.find((x) => x.id === v)!;
 const menu = await getMenu();
 const slides = await getSlides();
@@ -221,8 +222,8 @@ const headerPos = pageHeader?.pos ?? 'center 40%';
       </div>
     )}
 
-    {/* design switcher: on every preview page, and on the live design in the dev server only (never in the real build) */}
-    {(!live || import.meta.env.DEV) && <Switcher variant={v} />}
+    {/* design switcher: on every preview page, and on the live design only when previews are built (dev server or VARIANTS=1), never in the real build */}
+    {switcher && (!live || variantsEnabled()) && <Switcher variant={v} />}
     <script src="./variants.ts"></script>
   </body>
 </html>

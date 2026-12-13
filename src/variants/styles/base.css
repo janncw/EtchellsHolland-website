@@ -50,7 +50,7 @@ img { max-width: 100%; height: auto; }
   background: rgba(17, 17, 17, .88); backdrop-filter: blur(8px); box-shadow: 0 6px 24px rgba(0,0,0,.25);
   font: 500 13px/1 'Inter Variable', system-ui, sans-serif; max-width: calc(100vw - 16px); overflow-x: auto;
 }
-.v-switch a, .v-switch-label { color: #fff !important; text-decoration: none; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.v-switch a, .v-switch-label { color: #fff !important; text-decoration: none !important; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
 .v-switch-label { opacity: .55; padding-right: 4px; }
 .v-switch a:hover { background: rgba(255,255,255,.14); }
 .v-switch a[aria-current] { background: #fff; color: #111 !important; }
