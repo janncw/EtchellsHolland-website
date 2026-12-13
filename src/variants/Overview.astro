@@ -1,0 +1,21 @@
+---
+import './styles/base.css';
+import '@fontsource-variable/inter';
+import { VARIANTS, prefixFor } from './lib';
+---
+<!doctype html>
+<html lang="nl" class="v-overview">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+    <title>Ontwerpvarianten · Etchells Holland</title>
+  </head>
+  <body>
+    <main class="o-main">
+      <h1>Ontwerpvarianten</h1>
+      <p>Regatta is het ontwerp van de site, met de vastgestelde inhoud. Origineel en Horizon tonen precies dezelfde inhoud in een ander jasje; onderaan elke pagina kun je wisselen.</p>
+      <ul class="o-list">
+        {VARIANTS.map((v) => <li class={`o-${v.id}`}><a href={`${prefixFor(v.id)}/`}><strong>{v.name}</strong><span>{v.tagline}</span></a></li>)}
+      </ul>
+    </main>
+  </body>
+</html>

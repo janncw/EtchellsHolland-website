@@ -1,0 +1,48 @@
+---
+import { listPosts } from '../lib/site';
+import { vUrl, getSlides, plain, type VariantId } from './lib';
+import VCard from './VCard.astro';
+interface Props { variant: VariantId; category: 'nieuws' | 'uitslagen' | 'who-is-who'; limit?: number }
+const { variant, category, limit } = Astro.props;
+const all = await listPosts(category);
+const posts = limit ? all.slice(0, limit) : all;
+const slides = await getSlides();
+const byYear = new Map<string, typeof posts>();
+if (category === 'uitslagen') for (const p of posts) {
+  const y = p.data.date?.slice(0, 4) ?? '';
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
+---
+{category === 'nieuws' && (
+  <div class="v-cards">
+    {posts.map((p, i) => <VCard variant={variant} post={p} fallback={slides[i % slides.length].small} feature={i === 0 && !limit} />)}
+  </div>
+)}
+{category === 'uitslagen' && (
+  <div class="v-results">
+    {[...byYear].map(([year, list]) => (
+      <section class="v-year">
+        <h2 class="v-year-h">{year}</h2>
+        <ul>
+          {list.map((p) => (
+            <li><a href={vUrl(variant, `/${p.id}/`)}><span class="v-res-t">{p.data.title}</span><span class="v-res-go" aria-hidden="true">→</span></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+{category === 'who-is-who' && (
+  <ul class="v-people">
+    {posts.map((p) => (
+      <li class="v-person">
+        <a href={vUrl(variant, `/${p.id}/`)}>
+          <span class="v-person-img">{p.data.image && <img src={p.data.image} alt="" loading="lazy" />}</span>
+          {p.data.role && <span class="v-person-role">{p.data.role}</span>}
+          <span class="v-person-name">{p.data.title}</span>
+          <span class="v-person-txt">{plain(p.data.summary ?? p.data.excerpt ?? p.body, 110)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

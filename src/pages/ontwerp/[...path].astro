@@ -1,0 +1,24 @@
+---
+// Dev-only previews of the other design variations: /ontwerp/ (overview) and /ontwerp/<variant>/<same path as the site>/.
+// Regatta is the live design and is served at the normal URLs, so it is not generated here.
+// Generated only by the dev server or with VARIANTS=1, so the production build has no /ontwerp/ pages.
+import { getCollection } from 'astro:content';
+import { VARIANTS, LIVE, variantsEnabled } from '../../variants/lib';
+import PageView from '../../variants/PageView.astro';
+import Overview from '../../variants/Overview.astro';
+
+export async function getStaticPaths() {
+  if (!variantsEnabled()) return [];
+  const pages = await getCollection('pages');
+  const posts = await getCollection('posts');
+  const out: any[] = [{ params: { path: undefined }, props: { overview: true } }];
+  for (const v of VARIANTS) {
+    if (v.id === LIVE) continue;
+    for (const entry of pages) out.push({ params: { path: entry.id === 'index' ? v.id : `${v.id}/${entry.id}` }, props: { variant: v.id, kind: 'page', entry } });
+    for (const entry of posts) out.push({ params: { path: `${v.id}/${entry.id}` }, props: { variant: v.id, kind: 'post', entry } });
+  }
+  return out;
+}
+const props = Astro.props as any;
+---
+{props.overview ? <Overview /> : <PageView variant={props.variant} kind={props.kind} entry={props.entry} />}

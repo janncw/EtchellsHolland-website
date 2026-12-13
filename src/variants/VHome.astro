@@ -1,0 +1,46 @@
+---
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { listPosts } from '../lib/site';
+import { vUrl, splitBlocks, rewriteLinks, getSlides, type VariantId } from './lib';
+import VCard from './VCard.astro';
+interface Props { variant: VariantId; entry: CollectionEntry<'pages'> }
+const { variant: v, entry } = Astro.props;
+const u = (url: string) => vUrl(v, url);
+const blocks = splitBlocks(entry.body ?? '').map((b) => rewriteLinks(v, b));
+const news = (await listPosts('nieuws')).slice(0, 3);
+const results = (await listPosts('uitslagen')).slice(0, 5);
+const agenda = await getEntry('pages', 'kalender');
+// Homepage shows at most 6 agenda items; the full list is on the agenda page.
+const AGENDA_MAX = 6;
+const agendaHtml = (agenda?.body ?? '').match(/<p[\s>][\s\S]*?<\/p>/gi)?.slice(0, AGENDA_MAX).join('\n') ?? '';
+const slides = await getSlides();
+---
+<div class="v-home">
+  <section class="v-home-blocks" aria-label="Uitgelicht">
+    <h2 class="v-sec-h">Uitgelicht</h2>
+    <div class="v-blocks">
+      {blocks.map((b) => <div class="v-block v-body" set:html={b} />)}
+    </div>
+  </section>
+
+  <section class="v-home-news">
+    <h2 class="v-sec-h">Overig nieuws<a href={u('/nieuws/')}>Alle nieuws →</a></h2>
+    <div class="v-cards v-cards--home">
+      {news.map((p, i) => <VCard variant={v} post={p} fallback={slides[(i + 3) % slides.length].small} />)}
+    </div>
+  </section>
+
+  <aside class="v-home-side">
+    {agenda && (
+      <section class="v-agenda">
+        <h2 class="v-sec-h">{agenda.data.title}</h2>
+        <div class="v-body" set:html={rewriteLinks(v, agendaHtml)} />
+        <p class="v-agenda-more"><a href={u('/kalender/')}>Alle →</a></p>
+      </section>
+    )}
+    <section class="v-home-results">
+      <h2 class="v-sec-h">Uitslagen<a href={u('/uitslagen/')}>Alle →</a></h2>
+      <ul>{results.map((p) => <li><a href={u(`/${p.id}/`)}><span>{p.data.title}</span><small>{p.data.date?.slice(0, 4)}</small></a></li>)}</ul>
+    </section>
+  </aside>
+</div>

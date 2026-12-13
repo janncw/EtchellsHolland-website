@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { vUrl, firstImage, plain, longDate, dateParts, type VariantId } from './lib';
+interface Props { variant: VariantId; post: CollectionEntry<'posts'>; fallback: string; feature?: boolean }
+const { variant, post, fallback, feature = false } = Astro.props;
+const img = post.data.card_image ?? firstImage(post.body);
+const d = dateParts(post.data.date);
+const text = post.data.excerpt && !/^Uitslag /.test(post.data.excerpt) ? post.data.excerpt : plain(post.body, 160);
+---
+<article class:list={['v-card', { 'v-card--feature': feature, 'v-card--noimg': !img }]}>
+  <a class="v-card-img" href={vUrl(variant, `/${post.id}/`)} tabindex="-1" aria-hidden="true">
+    <img src={img ?? fallback} alt="" loading="lazy" />
+  </a>
+  <div class="v-card-txt">
+    <p class="v-card-date"><time datetime={post.data.date?.slice(0, 10)}><span class="d">{d.day}</span> <span class="m">{d.month}</span> <span class="y">{d.year}</span></time></p>
+    <h3><a href={vUrl(variant, `/${post.id}/`)}>{post.data.title}</a></h3>
+    <p class="v-card-ex">{text.replace(/\.\.\.$/, '…')}</p>
+    <span class="v-card-more" aria-hidden="true">Lees verder</span>
+  </div>
+</article>

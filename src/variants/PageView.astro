@@ -1,0 +1,32 @@
+---
+// One page or post in a given design. Used by the live routes (Regatta) and the dev-only previews.
+import type { CollectionEntry } from 'astro:content';
+import type { VariantId } from './lib';
+import VariantLayout from './VariantLayout.astro';
+import VBody from './VBody.astro';
+import VListing from './VListing.astro';
+import VHome from './VHome.astro';
+import VPost from './VPost.astro';
+
+type Props =
+  | { variant: VariantId; kind: 'page'; entry: CollectionEntry<'pages'> }
+  | { variant: VariantId; kind: 'post'; entry: CollectionEntry<'posts'> };
+const props = Astro.props as Props;
+const sectionOf = (p: CollectionEntry<'posts'>) => (p.data.category === 'who-is-who' ? 'club/bestuur' : p.data.category);
+---
+{props.kind === 'page' ? (
+  props.entry.id === 'index' ? (
+    <VariantLayout variant={props.variant} title="Etchells Holland" docTitle="" current="index" home>
+      <VHome variant={props.variant} entry={props.entry} />
+    </VariantLayout>
+  ) : (
+    <VariantLayout variant={props.variant} title={props.entry.data.title} current={props.entry.id}>
+      {props.entry.body?.trim() && <VBody variant={props.variant} entry={props.entry} />}
+      {props.entry.data.template && <VListing variant={props.variant} category={props.entry.data.template} />}
+    </VariantLayout>
+  )
+) : (
+  <VariantLayout variant={props.variant} title={props.entry.data.title} current={sectionOf(props.entry)} post={props.entry}>
+    <VPost variant={props.variant} entry={props.entry} />
+  </VariantLayout>
+)}

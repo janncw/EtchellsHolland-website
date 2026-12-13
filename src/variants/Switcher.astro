@@ -1,0 +1,12 @@
+---
+// Floating design switcher on the dev-only previews: the same page in another design (Regatta = the live site).
+import { VARIANTS, prefixFor, type VariantId } from './lib';
+interface Props { variant?: VariantId }
+const { variant } = Astro.props;
+const path = variant ? Astro.url.pathname.slice(prefixFor(variant).length) || '/' : '/';
+---
+<nav class="v-switch" aria-label="Ontwerp kiezen">
+  <span class="v-switch-label">Ontwerp</span>
+  {VARIANTS.map((x) => <a href={`${prefixFor(x.id)}${path}`} aria-current={x.id === variant ? 'true' : undefined}>{x.name}</a>)}
+  <a href="/ontwerp/" class="v-switch-all" title="Overzicht van alle ontwerpen">⋯</a>
+</nav>

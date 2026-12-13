@@ -1,0 +1,19 @@
+---
+// Every page and post, at the same URL as on the WordPress site, in the live (Regatta) design.
+import { getCollection } from 'astro:content';
+import { LIVE } from '../variants/lib';
+import PageView from '../variants/PageView.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  const posts = await getCollection('posts');
+  const ids = new Set(pages.map((p) => p.id));
+  for (const p of posts) if (ids.has(p.id)) throw new Error(`URL clash between page and post: ${p.id}`);
+  return [
+    ...pages.map((entry) => ({ params: { slug: entry.id === 'index' ? undefined : entry.id }, props: { kind: 'page' as const, entry } })),
+    ...posts.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'post' as const, entry } })),
+  ];
+}
+const { kind, entry } = Astro.props as any;
+---
+<PageView variant={LIVE} kind={kind} entry={entry} />

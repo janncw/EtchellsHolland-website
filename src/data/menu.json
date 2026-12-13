@@ -1,0 +1,57 @@
+[
+  {
+    "page": "index"
+  },
+  {
+    "label": "Etchells - De boot",
+    "children": [
+      {
+        "page": "boot/ontwerp"
+      },
+      {
+        "page": "boot/class-rules"
+      },
+      {
+        "page": "boot/bouwers"
+      },
+      {
+        "page": "boot/vloot"
+      },
+      {
+        "page": "boot/videos"
+      },
+      {
+        "page": "boot/te-koop"
+      }
+    ]
+  },
+  {
+    "label": "Vereniging",
+    "children": [
+      {
+        "page": "club/ons-doel"
+      },
+      {
+        "page": "club/bestuur"
+      },
+      {
+        "page": "club/historie"
+      },
+      {
+        "page": "club/statuten"
+      }
+    ]
+  },
+  {
+    "page": "kalender"
+  },
+  {
+    "page": "uitslagen"
+  },
+  {
+    "page": "nieuws"
+  },
+  {
+    "page": "contact"
+  }
+]

@@ -1,0 +1,228 @@
+---
+// Page frame for the site design (Regatta, live) and the dev-only previews. Each design has its own
+// header/navigation markup; styles are scoped under html.v-<variant>.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import './styles/base.css';
+import './styles/regatta.css';
+import './styles/origineel.css';
+import './styles/horizon.css';
+import type { CollectionEntry } from 'astro:content';
+import { getMenu } from '../lib/site';
+import { VARIANTS, LIVE, vUrl, prefixFor, getSlides, getHeader, slideInterval, firstImage, longDate, type VariantId } from './lib';
+import Switcher from './Switcher.astro';
+
+interface Props {
+  variant: VariantId;
+  title: string;
+  docTitle?: string;
+  current?: string;
+  home?: boolean;
+  post?: CollectionEntry<'posts'>;
+}
+const { variant: v, title, docTitle, current, home = false, post } = Astro.props;
+const meta = VARIANTS.find((x) => x.id === v)!;
+const menu = await getMenu();
+const slides = await getSlides();
+const u = (url: string) => vUrl(v, url);
+const live = v === LIVE;
+const baseTitle = docTitle === '' ? 'Etchells Holland' : `${docTitle ?? title} · Etchells Holland`;
+const fullTitle = live ? baseTitle : `${baseTitle} (ontwerp ${meta.name})`;
+
+const section = menu.find((m) => m.id === current || m.children.some((c) => c.id === current));
+const isOpen = (m: (typeof menu)[number]) => m === section;
+// shorter label in the top menu of Regatta and Horizon (owner's wish, 2026-12-13)
+const topLabel = (label: string) => (label === 'Etchells - De boot' ? 'Etchells' : label);
+
+// kicker above the page title
+const kicker = post
+  ? post.data.layout === 'nieuws' ? `Nieuws · ${longDate(post.data.date)}`
+  : post.data.layout === 'uitslag' ? `Uitslag${post.data.date ? ' · ' + post.data.date.slice(0, 4) : ''}`
+  : 'Bestuur'
+  : section && section.id !== current ? section.label : '';
+
+// a fixed photo per page for headers: the post's own first picture, else one of the slideshow photos
+const hash = [...(current ?? '') + title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const slide = slides[hash % slides.length];
+const ownImage = post && post.data.layout === 'nieuws' ? firstImage(post.body) : undefined;
+const pageHeader = post ? undefined : await getHeader(current);
+const headerImage = ownImage ?? pageHeader?.src ?? slide.large;
+const headerPos = pageHeader?.pos ?? 'center 40%';
+---
+<!doctype html>
+<html lang="nl" class={`v-${v}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {live ? (
+      <>
+        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+        <link rel="alternate" type="application/rss+xml" title="Etchells Holland » Nieuws" href="/feed/" />
+      </>
+    ) : <meta name="robots" content="noindex" />}
+    <title>{fullTitle}</title>
+    <link rel="icon" href="/theme/logo-etchells.png" />
+    <meta name="theme-color" content={v === 'origineel' ? '#3e3e40' : '#ffffff'} />
+  </head>
+  <body>
+    <a class="v-skip" href="#inhoud">Naar de inhoud</a>
+
+    {v === 'regatta' && (
+      <>
+        <header class="r-top">
+          <div class="r-top-in">
+            <a class="r-logo" href={u('/')} aria-label="Etchells Holland, home"><img src="/theme/logo-etchells.png" alt="Etchells" width="130" height="45" /><span>Holland</span></a>
+            <button class="v-burger" type="button" aria-controls="v-nav" aria-expanded="false"><span class="v-burger-bars" aria-hidden="true"></span><span class="v-sr">Menu</span></button>
+            <nav class="r-nav" id="v-nav" aria-label="Hoofdmenu">
+              <ul>
+                {menu.filter((m) => m.id !== 'index' && m.id !== 'contact').map((m) => (
+                  <li class:list={[{ 'has-sub': m.children.length, 'is-active': isOpen(m) }]}>
+                    <a href={u(m.url)} aria-current={m.id === current ? 'page' : undefined}>{topLabel(m.label)}</a>
+                    {m.children.length > 0 && (
+                      <>
+                        <button class="v-subtoggle" type="button" aria-expanded={isOpen(m) ? 'true' : 'false'} aria-label={`Submenu ${m.label}`}><span aria-hidden="true"></span></button>
+                        <ul>
+                          {m.children.map((c) => <li><a href={u(c.url)} aria-current={c.id === current ? 'page' : undefined}>{c.label}</a></li>)}
+                        </ul>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <a class="r-cta" href={u('/contact/')} aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
+            </nav>
+          </div>
+        </header>
+        {home ? (
+          <section class="r-hero r-hero--home v-slideshow" data-interval={slideInterval} data-slides={JSON.stringify(slides)}>
+            <div class="v-layer is-visible"></div><div class="v-layer"></div>
+            <div class="r-hero-in">
+              <p class="r-eyebrow">Etchells Holland · Hoorn</p>
+              <h1>Wedstrijdzeilen op z’n best, in een klasse die betaalbaar blijft.</h1>
+              <p class="r-hero-actions"><a class="r-btn r-btn--light" href={u('/club/ons-doel/')}>Over de vereniging</a><a class="r-btn r-btn--ghost" href={u('/kalender/')}>Bekijk de agenda</a></p>
+            </div>
+            <p class="v-credit" aria-live="off"></p>
+          </section>
+        ) : (
+          <section class="r-hero" style={`--hero:url("${headerImage}");--hero-pos:${headerPos}`}>
+            <div class="r-hero-in">
+              {kicker && <p class="r-eyebrow">{kicker}</p>}
+              <h1>{title}</h1>
+            </div>
+          </section>
+        )}
+        <main id="inhoud" class:list={['r-main', { 'r-main--home': home }]}><slot /></main>
+        <footer class="r-foot">
+          <div class="r-foot-in">
+            <div><img src="/theme/logo-etchells.png" alt="Etchells" width="130" height="45" /><p>Klassenorganisatie van de Etchells in Nederland. Thuishaven Hoorn.</p></div>
+            {menu.filter((m) => m.children.length).map((m) => (
+              <div><h2>{m.label}</h2><ul>{m.children.map((c) => <li><a href={u(c.url)}>{c.label}</a></li>)}</ul></div>
+            ))}
+            <div><h2>Contact</h2><ul><li><a href={u('/contact/')}>Contactpagina</a></li><li><a href="/feed/">RSS nieuws</a></li></ul></div>
+          </div>
+        </footer>
+      </>
+    )}
+
+    {v === 'origineel' && (
+      <>
+        <div class="o-bg v-slideshow" aria-hidden="true" data-interval={slideInterval} data-slides={JSON.stringify(slides)}>
+          <div class="v-layer is-visible"></div><div class="v-layer"></div>
+        </div>
+        <div class="o-container">
+          <header class="o-header">
+            <div class="o-logo"><a href={u('/')} title="Homepagina"><img src="/theme/logo-etchells.png" alt="Etchells" width="260" height="90" /></a></div>
+            <button class="v-burger o-toggle" type="button" aria-controls="v-nav" aria-expanded="false"><span class="v-burger-bars" aria-hidden="true"></span><span class="o-toggle-label">Menu</span></button>
+          </header>
+          <div class="o-wrapper">
+            <div class="o-title"><h1>{home ? 'Home' : title}</h1></div>
+            <main id="inhoud" class:list={['o-content', { 'o-content--home': home }]}>
+              {kicker && <p class="o-kicker">{kicker}</p>}
+              <slot />
+            </main>
+            <div class="o-menu-wrapper" id="v-nav">
+              <nav class="o-menu" aria-label="Hoofdmenu">
+                <ul>
+                  {menu.filter((m) => m.id !== 'contact').map((m) => (
+                    <li class:list={[{ 'has-sub': m.children.length, 'is-current': m.id === current, 'is-open': isOpen(m) }]}>
+                      <a href={u(m.url)} aria-current={m.id === current ? 'page' : undefined}>{m.label}</a>
+                      {m.children.length > 0 && (
+                        <>
+                          <button class="v-subtoggle" type="button" aria-expanded={isOpen(m) ? 'true' : 'false'} aria-label={`Submenu ${m.label}`}><span aria-hidden="true"></span></button>
+                          <ul>{m.children.map((c) => <li class:list={[{ 'is-current': c.id === current }]}><a href={u(c.url)} aria-current={c.id === current ? 'page' : undefined}>{c.label}</a></li>)}</ul>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div class="o-info"><a href={u('/contact/')} aria-current={current === 'contact' ? 'page' : undefined}>Info aanvragen</a></div>
+            </div>
+          </div>
+          <footer class="o-footer"><p><a href={u('/contact/')}>Contact</a> · <a href="/feed/">RSS nieuws</a></p></footer>
+        </div>
+      </>
+    )}
+
+    {v === 'horizon' && (
+      <div class="h-shell">
+        <aside class:list={['h-visual', { 'v-slideshow h-visual--home': home }]} style={home ? undefined : `--hero:url("${headerImage}");--hero-pos:${headerPos}`} data-interval={home ? slideInterval : undefined} data-slides={home ? JSON.stringify(slides) : undefined}>
+          {home && <><div class="v-layer is-visible"></div><div class="v-layer"></div></>}
+          <a class="h-logo" href={u('/')} aria-label="Etchells Holland, home"><img src="/theme/logo-etchells.png" alt="Etchells" width="130" height="45" /><span>Holland</span></a>
+          <div class="h-visual-in">
+            {home ? (
+              <>
+                <p class="h-kicker">Klassenorganisatie · Thuishaven Hoorn</p>
+                <h1>Wedstrijdzeilen op z’n best, in een klasse die betaalbaar blijft.</h1>
+                <p class="h-actions"><a class="h-btn h-btn--light" href={u('/club/ons-doel/')}>Over de vereniging</a><a class="h-btn h-btn--ghost" href={u('/kalender/')}>Agenda</a></p>
+              </>
+            ) : (
+              <>
+                {kicker && <p class="h-kicker">{kicker}</p>}
+                <h1>{title}</h1>
+              </>
+            )}
+          </div>
+          {home && <p class="v-credit" aria-live="off"></p>}
+        </aside>
+        <div class="h-side">
+          <header class="h-top">
+            <button class="v-burger" type="button" aria-controls="v-nav" aria-expanded="false"><span class="v-burger-bars" aria-hidden="true"></span><span class="v-sr">Menu</span></button>
+            <nav class="h-nav" id="v-nav" aria-label="Hoofdmenu">
+              <ul>
+                {menu.filter((m) => m.id !== 'contact').map((m) => (
+                  <li class:list={[{ 'has-sub': m.children.length, 'is-active': isOpen(m) || m.id === current }]}>
+                    <a href={u(m.url)} aria-current={m.id === current ? 'page' : undefined}>{m.id === 'index' ? 'Home' : topLabel(m.label)}</a>
+                    {m.children.length > 0 && (
+                      <>
+                        <button class="v-subtoggle" type="button" aria-expanded={isOpen(m) ? 'true' : 'false'} aria-label={`Submenu ${m.label}`}><span aria-hidden="true"></span></button>
+                        <ul>{m.children.map((c) => <li><a href={u(c.url)} aria-current={c.id === current ? 'page' : undefined}>{c.label}</a></li>)}</ul>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <a class="h-cta" href={u('/contact/')} aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
+            </nav>
+          </header>
+          {section && section.children.length > 0 && !home && (
+            <nav class="h-subnav" aria-label={`In ${section.label}`}>
+              <ul>{section.children.map((c) => <li><a href={u(c.url)} aria-current={c.id === current ? 'page' : undefined}>{c.label}</a></li>)}</ul>
+            </nav>
+          )}
+          <main id="inhoud" class:list={['h-main', { 'h-main--home': home }]} data-page={current}><slot /></main>
+          <footer class="h-foot">
+            {menu.filter((m) => m.children.length).map((m) => (
+              <div><h2>{m.label}</h2><ul>{m.children.map((c) => <li><a href={u(c.url)}>{c.label}</a></li>)}</ul></div>
+            ))}
+            <div><h2>Etchells Holland</h2><ul><li><a href={u('/contact/')}>Contact</a></li><li><a href="/feed/">RSS nieuws</a></li></ul></div>
+          </footer>
+        </div>
+      </div>
+    )}
+
+    {/* design switcher: on every preview page, and on the live design in the dev server only (never in the real build) */}
+    {(!live || import.meta.env.DEV) && <Switcher variant={v} />}
+    <script src="./variants.ts"></script>
+  </body>
+</html>

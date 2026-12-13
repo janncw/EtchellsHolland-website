@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# the WordPress export and crawl stay private (member data)
+source/
+.tmp-sync/
+.DS_Store

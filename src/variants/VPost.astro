@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { listPosts } from '../lib/site';
+import { vUrl, longDate, type VariantId } from './lib';
+import VBody from './VBody.astro';
+interface Props { variant: VariantId; entry: CollectionEntry<'posts'> }
+const { variant, entry } = Astro.props;
+const back = { nieuws: ['/nieuws/', 'Alle nieuws'], uitslagen: ['/uitslagen/', 'Alle uitslagen'], 'who-is-who': ['/club/bestuur/', 'Bestuur'] }[entry.data.category];
+const others = (await listPosts(entry.data.category)).filter((p) => p.id !== entry.id).slice(0, entry.data.category === 'who-is-who' ? 12 : 5);
+const asideTitle = { nieuws: 'Meer nieuws', uitslagen: 'Andere uitslagen', 'who-is-who': 'Bestuur' }[entry.data.category];
+---
+{entry.data.layout === 'who-is-who' ? (
+  <div class="v-profile">
+    {entry.data.image && <figure class="v-profile-img"><img src={entry.data.image} alt={entry.data.title} /></figure>}
+    <div class="v-profile-txt">
+      {entry.data.role && <p class="v-profile-role">{entry.data.role}</p>}
+      <h2 class="v-profile-name">{entry.data.title}</h2>
+      <VBody variant={variant} entry={entry} />
+      <p><a class="v-back" href={vUrl(variant, back[0])}>← {back[1]}</a></p>
+    </div>
+  </div>
+  <section class="v-more v-more--people">
+    <h2>{asideTitle}</h2>
+    <ul>{others.map((p) => <li><a href={vUrl(variant, `/${p.id}/`)}>{p.data.image && <img src={p.data.image} alt="" loading="lazy" />}<span>{p.data.title}</span></a></li>)}</ul>
+  </section>
+) : (
+  <div class:list={['v-article', `v-article--${entry.data.layout}`]}>
+    <div class="v-article-main">
+      <VBody variant={variant} entry={entry} />
+      <p><a class="v-back" href={vUrl(variant, back[0])}>← {back[1]}</a></p>
+    </div>
+    <aside class="v-more">
+      <h2>{asideTitle}</h2>
+      <ul>{others.map((p) => <li><a href={vUrl(variant, `/${p.id}/`)}>{entry.data.layout === 'nieuws' && <span class="v-more-date">{longDate(p.data.date)}</span>}<span class="v-more-t">{p.data.title}</span></a></li>)}</ul>
+    </aside>
+  </div>
+)}

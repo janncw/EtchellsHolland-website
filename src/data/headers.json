@@ -1,0 +1,59 @@
+{
+  "_comment": "Header photo per page (file in src/assets/headers/, CSS background-position). Pages not listed use a slideshow photo; news posts use their own first photo.",
+  "boot/ontwerp": {
+    "file": "design.jpg",
+    "pos": "center 55%"
+  },
+  "boot/class-rules": {
+    "file": "class-rules.jpg",
+    "pos": "center 60%"
+  },
+  "boot/bouwers": {
+    "file": "bouwers.jpg",
+    "pos": "center 60%"
+  },
+  "boot/vloot": {
+    "file": "vloot.jpg",
+    "pos": "center 50%"
+  },
+  "boot/videos": {
+    "file": "videos.jpg",
+    "pos": "center 35%"
+  },
+  "boot/te-koop": {
+    "file": "te-koop.jpg",
+    "pos": "center 65%"
+  },
+  "club/ons-doel": {
+    "file": "ons-doel.jpg",
+    "pos": "center 35%"
+  },
+  "club/bestuur": {
+    "file": "bestuur.jpg",
+    "pos": "center 45%"
+  },
+  "club/historie": {
+    "file": "historie.jpg",
+    "pos": "center 55%"
+  },
+  "club/statuten": {
+    "file": "statuten.jpg",
+    "pos": "center 50%"
+  },
+  "kalender": {
+    "file": "kalender.jpg",
+    "pos": "center 80%"
+  },
+  "uitslagen": {
+    "file": "uitslagen.jpg",
+    "pos": "center 40%"
+  },
+  "nieuws": {
+    "file": "nieuws.jpg",
+    "pos": "center 50%"
+  },
+  "contact": {
+    "file": "contact.jpg",
+    "pos": "center 50%"
+  }
+}
