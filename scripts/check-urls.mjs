@@ -1,5 +1,5 @@
 // Checks the built site (dist/) without a server:
-//  1. every URL of the current site (source/crawl/sitemap.csv, pages and posts) has a page
+//  1. every URL of the current site (docs/old-site-urls.csv, pages and posts; a copy of the crawl's sitemap) has a page
 //  2. every internal link, image and file referenced in the built HTML exists
 // Run after `npm run build`.
 import fs from 'node:fs';
@@ -17,7 +17,7 @@ let failures = 0;
 const fail = (msg) => { failures++; console.log('MISSING', msg); };
 
 // 1. old URLs
-const csv = fs.readFileSync(path.join(ROOT, 'source/crawl/sitemap.csv'), 'utf8').trim().split('\n').slice(1);
+const csv = fs.readFileSync(path.join(ROOT, 'docs/old-site-urls.csv'), 'utf8').trim().split('\n').slice(1);
 let old = 0;
 for (const line of csv) {
   const [url, type] = line.split(',');
